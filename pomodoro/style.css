@@ -91,3 +91,7 @@ h1 {
   font-size: 16px;
   background-color: aliceblue;
 }
+
+#timer-rehat {
+  display: none;
+}

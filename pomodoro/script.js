@@ -7,23 +7,26 @@ const reset = document.querySelector(".reset");
 
 let waktuTersisa = 1500;
 let intervalTimer = null;
+if(intervalTimer !== null) {
+  clearInterval(intervalTimer);
+  intervalTimer = null;
+}
 
 mulai.addEventListener("click", () => {
-  setInterval(() => {
+  if(intervalTimer !== null) return
+  intervalTimer = setInterval(() => {
     waktuTersisa--;
 
     const menit = Math.floor(waktuTersisa / 60);
     const detik = waktuTersisa % 60;
 
-    timer.textContent =
+    fokus.textContent =
       menit.toString().padStart(2, "0") +
       " : " +
       detik.toString().padStart(2, "0");
-
-    //   console.log(timer)
   }, 1000);
 });
 
 jeda.addEventListener("click", () => {
-    console.log("waktu di jeda")
-})
+  console.log("waktu di jeda");
+});
