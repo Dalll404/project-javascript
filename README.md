@@ -15,7 +15,7 @@
 | [OTP Generator](kode-otp/)                        | Generate a 4-digit OTP with input navigation and paste support. |
 | [Number Guessing Game](number-guessing-game/)     | Guess a randomly generated number.                    |
 | [Point App](point-app/)                           | Manage points through a simple interface.             |
-| [Pomodoro](pomodoro/)                             | Focus and take breaks with a configurable timer.      |
+| [Pomodoro Timer](pomodoro/)                       | Focus in timed sessions with automatic breaks.         |
 | [Quiz App](quiz-app/)                             | Answer questions and track your score.                |
 | [Random Quote Generator](random-quote-generator/) | Display a random quote.                               |
 | [To-Do List](to-do-list/)                         | Manage tasks with priorities, filters, sorting, and local storage. |
