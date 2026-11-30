@@ -1,3 +1,4 @@
+// Pengaturan nama, label, durasi, dan judul setiap mode timer.
 const MODES = {
   focus: {
     label: "Waktu fokus",
@@ -16,85 +17,104 @@ const MODES = {
   },
 };
 
+const CYCLE_LENGTH = 4;
+const TIMER_UPDATE_INTERVAL = 250;
+
+// Ambil elemen HTML yang akan diperbarui atau digunakan sebagai tombol.
 const timerElement = document.getElementById("timer");
 const timerModeElement = document.getElementById("timer-mode");
 const statusElement = document.getElementById("status");
 const sessionCountElement = document.getElementById("session-count");
 const sessionCycleElement = document.getElementById("session-cycle");
 const titleElement = document.getElementById("page-title");
+const startLabelElement = document.getElementById("start-label");
+
 const modeButtons = document.querySelectorAll(".mode-button");
 const startButton = document.getElementById("start");
 const pauseButton = document.getElementById("pause");
 const resetButton = document.getElementById("reset");
 const skipButton = document.getElementById("skip");
-const startLabelElement = document.getElementById("start-label");
 
+// Data yang berubah saat aplikasi digunakan.
 let currentMode = "focus";
 let secondsRemaining = MODES[currentMode].duration;
-let intervalId = null;
-let endTime = null;
+let timerIntervalId = null;
+let timerEndsAt = null;
 let completedFocusSessions = 0;
 let isPaused = false;
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
+// Ubah jumlah detik menjadi teks menit:detik, misalnya 125 menjadi "02:05".
+function formatTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
 
-  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+// Perbarui teks, tombol, dan indikator progres agar sesuai dengan data aplikasi.
 function updateDisplay() {
   const mode = MODES[currentMode];
-  const elapsed = mode.duration - secondsRemaining;
-  const progress = (elapsed / mode.duration) * 100;
-  const cyclePosition = (completedFocusSessions % 4) + 1;
+  const elapsedSeconds = mode.duration - secondsRemaining;
+  const progressPercent = (elapsedSeconds / mode.duration) * 100;
+  const cycleNumber = (completedFocusSessions % CYCLE_LENGTH) + 1;
 
   timerElement.textContent = formatTime(secondsRemaining);
   timerModeElement.textContent = mode.label.toUpperCase();
   titleElement.textContent = mode.title;
   sessionCountElement.textContent = completedFocusSessions;
-  sessionCycleElement.textContent = `Siklus ${cyclePosition} dari 4`;
+  sessionCycleElement.textContent = `Siklus ${cycleNumber} dari ${CYCLE_LENGTH}`;
   document.body.dataset.mode = currentMode;
-  document.documentElement.style.setProperty("--progress", `${progress}%`);
+  document.documentElement.style.setProperty("--progress", `${progressPercent}%`);
 
   modeButtons.forEach((button) => {
-    const isActive = button.dataset.mode === currentMode;
-    button.classList.toggle("is-active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
+    const isSelected = button.dataset.mode === currentMode;
+
+    button.classList.toggle("is-active", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
   });
 
-  startLabelElement.textContent = isPaused
-    ? "Lanjutkan"
-    : `Mulai ${currentMode === "focus" ? "fokus" : "istirahat"}`;
-  startButton.disabled = intervalId !== null;
-  pauseButton.disabled = intervalId === null;
+  if (isPaused) {
+    startLabelElement.textContent = "Lanjutkan";
+  } else {
+    const activityName = currentMode === "focus" ? "fokus" : "istirahat";
+    startLabelElement.textContent = `Mulai ${activityName}`;
+  }
+
+  startButton.disabled = timerIntervalId !== null;
+  pauseButton.disabled = timerIntervalId === null;
 }
 
+// Hentikan interval timer dan kosongkan data waktu berakhir.
 function stopTimer() {
-  window.clearInterval(intervalId);
-  intervalId = null;
-  endTime = null;
+  window.clearInterval(timerIntervalId);
+  timerIntervalId = null;
+  timerEndsAt = null;
   isPaused = false;
 }
 
-function setMode(modeName, message) {
+// Pilih mode baru, atur ulang durasinya, lalu tampilkan pesan.
+function setMode(modeName, statusMessage) {
   stopTimer();
   currentMode = modeName;
   secondsRemaining = MODES[currentMode].duration;
-  statusElement.textContent = message;
+  statusElement.textContent = statusMessage;
   updateDisplay();
 }
 
+// Tentukan sesi setelah sesi sekarang selesai atau dilewati.
 function getNextMode() {
-  if (currentMode === "focus") {
-    return completedFocusSessions > 0 && completedFocusSessions % 4 === 0
-      ? "longBreak"
-      : "shortBreak";
+  if (currentMode !== "focus") {
+    return "focus";
   }
 
-  return "focus";
+  const isLongBreakDue =
+    completedFocusSessions > 0 &&
+    completedFocusSessions % CYCLE_LENGTH === 0;
+
+  return isLongBreakDue ? "longBreak" : "shortBreak";
 }
 
+// Pindah otomatis ke mode berikutnya setelah hitung mundur mencapai nol.
 function finishSession() {
   const finishedMode = currentMode;
   stopTimer();
@@ -105,18 +125,22 @@ function finishSession() {
   }
 
   const nextMode = getNextMode();
-  const message =
-    finishedMode === "focus"
-      ? nextMode === "longBreak"
-        ? "Sesi fokus selesai. Saatnya istirahat panjang."
-        : "Sesi fokus selesai. Saatnya istirahat."
-      : "Waktu istirahat selesai. Siap fokus lagi?";
+  let statusMessage;
 
-  setMode(nextMode, message);
+  if (finishedMode === "focus" && nextMode === "longBreak") {
+    statusMessage = "Sesi fokus selesai. Saatnya istirahat panjang.";
+  } else if (finishedMode === "focus") {
+    statusMessage = "Sesi fokus selesai. Saatnya istirahat.";
+  } else {
+    statusMessage = "Waktu istirahat selesai. Siap fokus lagi?";
+  }
+
+  setMode(nextMode, statusMessage);
 }
 
+// Hitung sisa waktu dari waktu berakhir agar timer tidak melambat saat halaman sibuk.
 function updateCountdown() {
-  secondsRemaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+  secondsRemaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
 
   if (secondsRemaining === 0) {
     finishSession();
@@ -127,26 +151,29 @@ function updateCountdown() {
 }
 
 function startTimer() {
-  if (intervalId !== null) {
+  if (timerIntervalId !== null) {
     return;
   }
 
-  endTime = Date.now() + secondsRemaining * 1000;
+  timerEndsAt = Date.now() + secondsRemaining * 1000;
   isPaused = false;
-  statusElement.textContent =
-    currentMode === "focus"
-      ? "Sedang fokus. Kamu pasti bisa."
-      : "Nikmati waktu istirahatmu.";
-  intervalId = window.setInterval(updateCountdown, 250);
+
+  if (currentMode === "focus") {
+    statusElement.textContent = "Sedang fokus. Kamu pasti bisa.";
+  } else {
+    statusElement.textContent = "Nikmati waktu istirahatmu.";
+  }
+
+  timerIntervalId = window.setInterval(updateCountdown, TIMER_UPDATE_INTERVAL);
   updateDisplay();
 }
 
 function pauseTimer() {
-  if (intervalId === null) {
+  if (timerIntervalId === null) {
     return;
   }
 
-  secondsRemaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+  secondsRemaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
 
   if (secondsRemaining === 0) {
     finishSession();
@@ -166,27 +193,34 @@ function resetTimer() {
 function skipSession() {
   const skippedMode = currentMode;
   const nextMode = getNextMode();
-  const message =
-    skippedMode === "focus"
-      ? "Sesi dilewati. Silakan mulai istirahat."
-      : "Istirahat dilewati. Silakan mulai fokus.";
+  let statusMessage;
 
-  setMode(nextMode, message);
+  if (skippedMode === "focus") {
+    statusMessage = "Sesi dilewati. Silakan mulai istirahat.";
+  } else {
+    statusMessage = "Istirahat dilewati. Silakan mulai fokus.";
+  }
+
+  setMode(nextMode, statusMessage);
 }
 
+// Hubungkan tombol mode dengan fungsi untuk memilih mode tersebut.
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const selectedMode = button.dataset.mode;
 
     if (selectedMode !== currentMode) {
-      setMode(selectedMode, `${MODES[selectedMode].label} dipilih.`);
+      const selectedModeLabel = MODES[selectedMode].label;
+      setMode(selectedMode, `${selectedModeLabel} dipilih.`);
     }
   });
 });
 
+// Hubungkan tombol kontrol dengan fungsi timer.
 startButton.addEventListener("click", startTimer);
 pauseButton.addEventListener("click", pauseTimer);
 resetButton.addEventListener("click", resetTimer);
 skipButton.addEventListener("click", skipSession);
 
+// Tampilkan keadaan awal saat halaman selesai dimuat.
 updateDisplay();
