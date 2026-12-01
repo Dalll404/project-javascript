@@ -26,7 +26,15 @@ Setelah waktu habis, aplikasi otomatis berpindah ke sesi berikutnya. Memilih mod
 ## Struktur file
 
 - `index.html` berisi struktur dan kontrol aplikasi.
-- `style.css` mengatur tampilan responsif dan indikator progres.
-- `script.js` menjalankan hitung mundur, jeda, reset, dan siklus sesi.
+- `style.css` mengatur tampilan sederhana.
+- `script.js` menjalankan hitung mundur, jeda, reset, dan perpindahan mode.
 
-Durasi mode dapat diubah pada objek `MODES` di `script.js`. Nilai durasi menggunakan detik.
+## Cara kerja JavaScript
+
+- Durasi mode diatur dalam detik pada objek `durations` di `script.js`.
+- `startTimer()` menjalankan `setInterval()` untuk mengurangi sisa waktu satu detik sekali.
+- `pauseTimer()` menghentikan interval tanpa menghapus sisa waktu.
+- `finishSession()` menambah hitungan sesi fokus yang selesai dan memilih mode berikutnya.
+- `updateDisplay()` menampilkan nilai timer dan status tombol di halaman.
+
+Karena hitung mundurnya memakai interval sederhana, timer bisa sedikit terlambat jika browser sedang sibuk.
