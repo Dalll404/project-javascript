@@ -38,3 +38,5 @@ Setelah waktu habis, aplikasi otomatis berpindah ke sesi berikutnya. Memilih mod
 - `updateDisplay()` menampilkan nilai timer dan status tombol di halaman.
 
 Karena hitung mundurnya memakai interval sederhana, timer bisa sedikit terlambat jika browser sedang sibuk.
+
+ini di khususkan buat kamu yang sering kehilangan fokus
