@@ -6,76 +6,140 @@
 
 :root {
     color-scheme: light;
+    --ink: #111827;
+    --muted: #687083;
+    --line: #e4e7ec;
+    --surface: #ffffff;
+    --accent: #16a34a;
+    --accent-dark: #15803d;
 }
 
 body {
     min-height: 100vh;
     background:
-        radial-gradient(circle at top left, rgba(167, 139, 250, 0.35), transparent 34rem),
-        #f5f3ff;
+        linear-gradient(rgba(17, 24, 39, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 24, 39, 0.025) 1px, transparent 1px),
+        #f4f6f8;
+    background-size: 32px 32px;
     font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+}
+
+.page-shell {
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 24px;
 }
 
-.otp-container {
-    text-align: center;
-    background: linear-gradient(145deg, #7c3aed, #a21caf);
-    padding: 44px;
-    border-radius: 24px;
-    box-shadow: 0 24px 60px rgba(76, 29, 149, 0.24);
+.otp-card {
+    background: var(--surface);
+    padding: 36px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 18px 50px rgba(17, 24, 39, 0.10);
     width: 100%;
-    max-width: 440px;
-    color: #fff;
+    max-width: 480px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.security-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 14px;
+    background: #ecfdf3;
+    color: var(--accent);
+}
+
+.security-icon svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .eyebrow {
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.78;
+    color: var(--accent);
 }
 
 h1 {
-    font-size: 32px;
+    font-size: 28px;
     line-height: 1.2;
-    color: #ffffff;
 }
 
 .description {
-    margin: 10px 0 28px;
-    color: rgba(255, 255, 255, 0.82);
+    margin: 24px 0 16px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.otp-fieldset {
+    border: 0;
+}
+
+.otp-fieldset legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
 }
 
 .otp-box {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 24px;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
 }
 
 .otp-input {
-    width: 72px;
-    height: 72px;
+    width: 84px;
+    height: 82px;
     min-width: 0;
     font: 800 32px/1 "Segoe UI", sans-serif;
     text-align: center;
-    background-color: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.75);
-    border-radius: 14px;
-    color: #3b0764;
+    background-color: #fafafa;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    caret-color: var(--accent);
     outline: none;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .otp-input:focus {
-    border-color: #fbcfe8;
-    box-shadow: 0 0 0 4px rgba(251, 207, 232, 0.24);
-    transform: translateY(-3px);
+    border-color: var(--accent);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.10);
+    transform: translateY(-2px);
+}
+
+.otp-input.is-filled {
+    border-color: #a7d8b7;
+    background: #f6fcf8;
+}
+
+.action-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
 }
 
 .generate-btn {
@@ -83,26 +147,26 @@ h1 {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background-color: #ffffff;
-    color: #6d28d9;
+    background: var(--ink);
+    color: #ffffff;
     border: none;
     padding: 14px 24px;
     font-size: 16px;
     font-weight: 800;
     cursor: pointer;
-    border-radius: 12px;
+    border-radius: 10px;
     transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
-    width: 100%;
+    min-height: 50px;
 }
 
 .generate-btn:hover:not(:disabled) {
-    background-color: #faf5ff;
-    transform: scale(1.05);
-    box-shadow: 0 10px 24px rgba(46, 16, 101, 0.18);
+    background: #000000;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(17, 24, 39, 0.14);
 }
 
 .generate-btn:focus-visible {
-    outline: 3px solid #fbcfe8;
+    outline: 3px solid rgba(22, 163, 74, 0.28);
     outline-offset: 3px;
 }
 
@@ -111,11 +175,56 @@ h1 {
     opacity: 0.78;
 }
 
+.refresh-icon,
+.copy-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 104px;
+    min-height: 50px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.copy-btn:hover:not(:disabled) {
+    border-color: #aeb4bf;
+    background: #fafafa;
+    transform: translateY(-1px);
+}
+
+.copy-btn:disabled {
+    color: #a8adb7;
+    cursor: not-allowed;
+    background: #f7f7f7;
+}
+
 .otp-status {
     min-height: 20px;
     margin-top: 14px;
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--muted);
+    text-align: center;
+}
+
+.otp-status.success {
+    color: var(--accent-dark);
 }
 
 @keyframes pop {
@@ -139,8 +248,8 @@ h1 {
     display: none;
     width: 18px;
     height: 18px;
-    border: 2px solid rgba(109, 40, 217, 0.22);
-    border-top-color: #6d28d9;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
     border-radius: 50%;
     animation: spinner 1s linear infinite;
 }
@@ -149,14 +258,19 @@ h1 {
     display: block;
 }
 
+.generate-btn.is-loading .refresh-icon {
+    display: none;
+}
+
 @media (max-width: 480px) {
-    body {
+    .page-shell {
         padding: 16px;
+        align-items: center;
     }
 
-    .otp-container {
-        padding: 32px 20px;
-        border-radius: 20px;
+    .otp-card {
+        padding: 24px 16px;
+        border-radius: 16px;
     }
 
     h1 {
@@ -168,7 +282,16 @@ h1 {
     }
 
     .otp-input {
-        height: 64px;
+        width: 68px;
+        height: 68px;
         font-size: 28px;
+    }
+
+    .action-row {
+        grid-template-columns: 1fr;
+    }
+
+    .copy-btn {
+        width: 100%;
     }
 }

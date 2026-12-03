@@ -10,6 +10,7 @@ Project sederhana untuk membuat dan mengelola kode OTP 4 digit di browser.
 - Mendukung hapus digit dengan Backspace
 - Mendukung tempel (`paste`) kode angka dari clipboard
 - Validasi agar hanya angka yang dapat dimasukkan
+- Menyalin kode OTP lengkap ke clipboard
 - Status keterangan dan animasi saat OTP dibuat
 - Tampilan responsif untuk desktop dan perangkat mobile
 

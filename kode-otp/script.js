@@ -2,6 +2,8 @@ const otpForm = document.getElementById("otp-form");
 const otpInputs = Array.from(document.querySelectorAll(".otp-input"));
 const generateButton = document.getElementById("generate");
 const buttonLabel = generateButton.querySelector(".button-label");
+const copyButton = document.getElementById("copy");
+const copyLabel = copyButton.querySelector(".copy-label");
 const status = document.getElementById("otp-status");
 
 otpForm.addEventListener("submit", (event) => {
@@ -12,6 +14,8 @@ otpForm.addEventListener("submit", (event) => {
 otpInputs.forEach((input, index) => {
   input.addEventListener("input", () => {
     input.value = input.value.replace(/\D/g, "").slice(-1);
+    input.classList.toggle("is-filled", Boolean(input.value));
+    updateCopyState();
 
     if (input.value && index < otpInputs.length - 1) {
       otpInputs[index + 1].focus();
@@ -41,11 +45,32 @@ otpInputs.forEach((input, index) => {
 
     digits.split("").forEach((digit, offset) => {
       otpInputs[index + offset].value = digit;
+      otpInputs[index + offset].classList.add("is-filled");
     });
 
     const nextIndex = Math.min(index + digits.length, otpInputs.length - 1);
     otpInputs[nextIndex].focus();
+    updateCopyState();
   });
+});
+
+copyButton.addEventListener("click", async () => {
+  const otp = otpInputs.map((input) => input.value).join("");
+  if (otp.length !== otpInputs.length) return;
+
+  try {
+    await navigator.clipboard.writeText(otp);
+    copyLabel.textContent = "Tersalin";
+    status.textContent = "Kode berhasil disalin.";
+    status.classList.add("success");
+
+    window.setTimeout(() => {
+      copyLabel.textContent = "Salin";
+    }, 1600);
+  } catch {
+    status.textContent = "Gagal menyalin kode.";
+    status.classList.remove("success");
+  }
 });
 
 function generateOTP() {
@@ -58,23 +83,34 @@ function generateOTP() {
   generateButton.classList.add("is-loading");
   buttonLabel.textContent = "Membuat...";
   status.textContent = "";
+  status.classList.remove("success");
+  copyButton.disabled = true;
+  copyLabel.textContent = "Salin";
 
   window.setTimeout(() => {
     otp.forEach((digit, index) => {
       otpInputs[index].value = digit;
       otpInputs[index].classList.remove("animated");
+      otpInputs[index].classList.add("is-filled");
       void otpInputs[index].offsetWidth;
       otpInputs[index].classList.add("animated");
     });
 
     generateButton.disabled = false;
     generateButton.classList.remove("is-loading");
-    buttonLabel.textContent = "Generate OTP";
+    buttonLabel.textContent = "Buat kode baru";
     status.textContent = `Kode OTP ${otp.join("")} berhasil dibuat.`;
+    status.classList.add("success");
+    updateCopyState();
     otpInputs[0].focus();
 
     window.setTimeout(() => {
       otpInputs.forEach((input) => input.classList.remove("animated"));
     }, 400);
   }, 700);
+}
+
+function updateCopyState() {
+  const complete = otpInputs.every((input) => /^\d$/.test(input.value));
+  copyButton.disabled = !complete;
 }
