@@ -1,22 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#6c63ff" />
     <link rel="stylesheet" href="style.css" />
-    <title>FAQ | Learn the basics</title>
+    <title>FAQ | Pusat Bantuan</title>
   </head>
   <body>
     <main class="page-shell">
       <section class="faq-card" aria-labelledby="faq-title">
         <header class="faq-header">
-          <span class="eyebrow">Knowledge base</span>
-          <h1 id="faq-title">Frequently Asked Questions</h1>
-          <p>Everything you need to know about the building blocks of the web.</p>
+          <span class="eyebrow">Pusat Bantuan</span>
+          <h1 id="faq-title">Pertanyaan yang Sering Ditanyakan</h1>
+          <p>Temukan jawaban cepat seputar teknologi dasar pengembangan website.</p>
         </header>
 
+        <div class="faq-tools">
+          <label class="search-box" for="faq-search">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10.5 18a7.5 7.5 0 1 1 5.2-12.92A7.5 7.5 0 0 1 10.5 18Zm0-2a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm9.7 5.7-5.28-5.28 1.41-1.41 5.29 5.28-1.42 1.41Z"/>
+            </svg>
+            <input id="faq-search" type="search" placeholder="Cari pertanyaan..." autocomplete="off" />
+          </label>
+          <button class="toggle-all" id="toggle-all" type="button">Buka semua</button>
+        </div>
+
         <div class="accordion-container" id="accordion"></div>
+        <p class="no-results" id="no-results" role="status" hidden>Tidak ada pertanyaan yang cocok.</p>
       </section>
     </main>
 

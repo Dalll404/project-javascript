@@ -1,27 +1,30 @@
 const faqData = [
   {
-    question: "What is HTML?",
+    question: "Apa itu HTML?",
     answer:
-      "HTML stands for HyperText Markup Language. It provides the structure and meaning of content on a web page.",
+      "HTML atau HyperText Markup Language menyediakan struktur dan makna konten pada sebuah halaman web.",
   },
   {
-    question: "What is CSS?",
+    question: "Apa itu CSS?",
     answer:
-      "CSS stands for Cascading Style Sheets. It controls the visual presentation of HTML, including layout, colors, spacing, and typography.",
+      "CSS atau Cascading Style Sheets mengatur tampilan HTML, termasuk tata letak, warna, jarak, dan tipografi.",
   },
   {
-    question: "What is JavaScript?",
+    question: "Apa itu JavaScript?",
     answer:
-      "JavaScript is a programming language that adds interaction and dynamic behavior to websites.",
+      "JavaScript adalah bahasa pemrograman yang menambahkan interaksi dan perilaku dinamis pada website.",
   },
   {
-    question: "How do these technologies work together?",
+    question: "Bagaimana teknologi ini bekerja bersama?",
     answer:
-      "HTML creates the content structure, CSS defines how it looks, and JavaScript handles interactions and dynamic updates.",
+      "HTML membuat struktur konten, CSS menentukan tampilannya, dan JavaScript menangani interaksi serta pembaruan dinamis.",
   },
 ];
 
 const accordionContainer = document.getElementById("accordion");
+const searchInput = document.getElementById("faq-search");
+const toggleAllButton = document.getElementById("toggle-all");
+const noResults = document.getElementById("no-results");
 
 function generateAccordionItems(faqData) {
   faqData.forEach((item, index) => {
@@ -66,26 +69,48 @@ generateAccordionItems(faqData);
 
 const accordionHeaders = document.querySelectorAll(".accordion-header");
 
+function setItemState(header, open) {
+  const accordionContent = header.nextElementSibling;
+  header.classList.toggle("active", open);
+  header.parentElement.classList.toggle("open", open);
+  header.setAttribute("aria-expanded", String(open));
+  accordionContent.setAttribute("aria-hidden", String(!open));
+  accordionContent.style.maxHeight = open ? `${accordionContent.scrollHeight}px` : "0";
+}
+
 accordionHeaders.forEach((header) => {
   header.addEventListener("click", () => {
-    const isOpen = header.classList.contains("active");
-    const accordionContent = header.nextElementSibling;
-
-    accordionHeaders.forEach((otherHeader) => {
-      const otherContent = otherHeader.nextElementSibling;
-      otherHeader.classList.remove("active");
-      otherHeader.parentElement.classList.remove("open");
-      otherHeader.setAttribute("aria-expanded", "false");
-      otherContent.setAttribute("aria-hidden", "true");
-      otherContent.style.maxHeight = "0";
-    });
-
-    if (!isOpen) {
-      header.classList.add("active");
-      header.parentElement.classList.add("open");
-      header.setAttribute("aria-expanded", "true");
-      accordionContent.setAttribute("aria-hidden", "false");
-      accordionContent.style.maxHeight = `${accordionContent.scrollHeight}px`;
-    }
+    setItemState(header, !header.classList.contains("active"));
+    toggleAllButton.textContent = [...accordionHeaders].every(
+      (itemHeader) => itemHeader.classList.contains("active")
+    )
+      ? "Tutup semua"
+      : "Buka semua";
   });
+});
+
+searchInput.addEventListener("input", (event) => {
+  const keyword = event.target.value.trim().toLowerCase();
+  let visibleCount = 0;
+
+  faqData.forEach((item, index) => {
+    const itemElement = accordionHeaders[index].parentElement;
+    const matches = `${item.question} ${item.answer}`.toLowerCase().includes(keyword);
+    itemElement.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+
+  noResults.hidden = visibleCount !== 0;
+});
+
+toggleAllButton.addEventListener("click", () => {
+  const visibleHeaders = [...accordionHeaders].filter(
+    (header) => !header.parentElement.hidden
+  );
+  const shouldOpen = visibleHeaders.some(
+    (header) => !header.classList.contains("active")
+  );
+
+  visibleHeaders.forEach((header) => setItemState(header, shouldOpen));
+  toggleAllButton.textContent = shouldOpen ? "Tutup semua" : "Buka semua";
 });

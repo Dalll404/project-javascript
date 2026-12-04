@@ -14,7 +14,10 @@
 
 body,
 h1,
-p {
+p,
+label,
+button,
+input {
   margin: 0;
   padding: 0;
 }
@@ -77,9 +80,80 @@ body {
   line-height: 1.65;
 }
 
+.faq-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box:focus-within {
+  border-color: rgba(99, 91, 255, 0.55);
+  box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.09);
+}
+
+.search-box svg {
+  flex: 0 0 20px;
+  width: 20px;
+  fill: var(--muted);
+}
+
+.search-box input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1 Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.search-box input::placeholder {
+  color: #a0a1af;
+}
+
+.toggle-all {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--primary-dark);
+  cursor: pointer;
+  font: 700 13px/1 Inter, "Segoe UI", Arial, sans-serif;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.toggle-all:hover {
+  border-color: rgba(99, 91, 255, 0.3);
+  background: #f7f6ff;
+}
+
+.toggle-all:focus-visible {
+  outline: 3px solid rgba(99, 91, 255, 0.22);
+  outline-offset: 2px;
+}
+
 .accordion-container {
   display: grid;
   gap: 12px;
+}
+
+.accordion-item[hidden] {
+  display: none;
 }
 
 .accordion-item {
@@ -170,6 +244,16 @@ body {
   opacity: 1;
 }
 
+.no-results {
+  margin-top: 12px;
+  padding: 28px 16px;
+  border: 1px dashed #d8d7e7;
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+
 @media (max-width: 600px) {
   .page-shell {
     align-items: start;
@@ -187,6 +271,14 @@ body {
 
   .faq-header p {
     font-size: 14px;
+  }
+
+  .faq-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .toggle-all {
+    width: 100%;
   }
 
   .accordion-header {

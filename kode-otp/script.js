@@ -59,7 +59,19 @@ copyButton.addEventListener("click", async () => {
   if (otp.length !== otpInputs.length) return;
 
   try {
-    await navigator.clipboard.writeText(otp);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(otp);
+    } else {
+      const textArea = document.createElement("textarea");
+      textArea.value = otp;
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.select();
+      const copied = document.execCommand("copy");
+      textArea.remove();
+      if (!copied) throw new Error("Clipboard copy was rejected");
+    }
     copyLabel.textContent = "Tersalin";
     status.textContent = "Kode berhasil disalin.";
     status.classList.add("success");
